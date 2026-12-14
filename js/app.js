@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from './lib/three.module.min.js';
 import { TrackballControls } from './lib/TrackballControls.js';
 
 import { TELEGRAM, HERO_SKIN, SKINS, ORDERS_TOTAL, ORDERS_TAKEN } from './config.js';
@@ -179,6 +179,11 @@ function initPortfolio(skins) {
   let i = 0, current = null, auto = true;
   const name = document.getElementById('cardName');
   const dots = document.getElementById('dots');
+  if (!skins.length) {
+    document.querySelector('.slider').hidden = true;
+    document.getElementById('portfolioEmpty').hidden = false;
+    return;
+  }
   controls.addEventListener('start', () => { auto = false; });
   dots.innerHTML = skins.length > 1 ? skins.map((_, k) => '<i data-k="' + k + '"></i>').join('') : '';
   dots.onclick = e => { const k = e.target.dataset && e.target.dataset.k; if (k !== undefined) { i = +k; show(); } };
@@ -276,7 +281,15 @@ async function init() {
   const heroTex = await loadTex(HERO_SKIN);
   initHero(heroTex, isSlim(heroTex.image));
   // скины портфолио грузятся параллельно, вступление их не ждёт
-  Promise.all(SKINS.map(async s => {
+  let portfolio = SKINS;
+  try {
+    const { getPublicPortfolio } = await import('./portfolio-data.js');
+    const remotePortfolio = await getPublicPortfolio();
+    if (remotePortfolio !== null) portfolio = remotePortfolio;
+  } catch (e) {
+    console.error('Не удалось загрузить портфолио из Supabase; показываю сохранённый список.', e);
+  }
+  Promise.all(portfolio.map(async s => {
     const tex = await loadTex(s.file);
     return { ...s, tex, slim: isSlim(tex.image) };
   })).then(initPortfolio).catch(e => console.error(e));

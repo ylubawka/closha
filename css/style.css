@@ -101,6 +101,31 @@ section{max-width:1180px;margin:0 auto;padding:90px 5vw}
 .dots i{width:18px;height:3px;background:var(--line);cursor:pointer}
 .dots i.on{background:var(--accent)}
 .more{margin-top:30px}
+.admin-page{max-width:880px;margin:0 auto;padding:48px 24px 80px}
+.admin-page h1{font-size:clamp(38px,7vw,64px);margin:32px 0 8px}
+.admin-page h2{font-size:24px;margin-bottom:12px}
+.admin-intro,.admin-help,.admin-migration p{color:var(--muted);line-height:1.5}
+.admin-back{color:var(--muted);text-underline-offset:3px}
+.admin-back:hover{color:var(--cream)}
+.admin-panel{margin-top:28px;padding:24px;border:1px solid var(--line);background:rgba(4,20,12,.55)}
+.admin-panel[hidden],.admin-page [hidden]{display:none}
+.admin-status{margin:12px 0;color:var(--muted);line-height:1.5;overflow-wrap:anywhere}
+.admin-status.is-error{color:#ffb1a7}
+.admin-form{display:grid;gap:16px;margin-top:20px}
+.admin-form label{display:grid;gap:7px;font-weight:800}
+.admin-form input[type="text"],.admin-form input[type="file"],.admin-form input[type="email"],.admin-form input[type="password"]{width:100%;padding:11px;border:1px solid var(--line);background:#071b11;color:var(--cream);font:inherit}
+.admin-form input[type="file"]{font-size:14px}
+.admin-check{display:flex!important;align-items:center;gap:10px!important;font-weight:600!important}
+.admin-actions{display:flex;gap:10px;flex-wrap:wrap}
+.admin-actions .btn,.admin-panel>.btn{font-size:14px;padding:10px 16px}
+.admin-migration{margin:32px 0 22px;padding-top:22px;border-top:1px solid var(--line)}
+.admin-migration h3{font-size:19px;margin-bottom:8px}
+.admin-migration .btn{margin-top:14px}
+.admin-list{list-style:none;margin-top:16px}
+.admin-list li{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.admin-list__name{font-weight:800;overflow-wrap:anywhere}
+.admin-list .btn{font-size:13px;padding:8px 12px}
+.admin-page button:disabled{opacity:.55;cursor:wait}
 
 /* цены */
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;align-items:start}
@@ -159,6 +184,9 @@ footer a{text-underline-offset:3px}
   .price:nth-child(even){margin-top:0}
   .price__model{height:250px}
   footer{padding:26px 20px 50px}
+  .admin-page{padding:32px 20px 56px}
+  .admin-panel{padding:18px}
+  .admin-list li{align-items:flex-start;flex-direction:column}
   #introCap{left:20px}
   #skip{right:20px}
 }

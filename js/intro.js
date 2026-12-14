@@ -1,6 +1,6 @@
 // Заставка: Клоша рисует наш сайт на холсте на мольберте.
 // Модель собрана из кубиков (как в Blockbench), анимация — по времени, без внешних файлов.
-import * as THREE from 'three';
+import * as THREE from './lib/three.module.min.js';
 
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const lerp = (a, b, t) => a + (b - a) * t;

@@ -13,7 +13,7 @@ export const ORDERS_TAKEN = 3;
 // Скин самого Клоши: он на главном экране и во вступлении (в портфолио не показывается)
 export const HERO_SKIN = 'skins/closha.png';
 
-// Скины в портфолио. Чтобы добавить новый — положи PNG (64x64) в папку skins/ и допиши строку.
+// Резервный список портфолио: используется до настройки Supabase или если список в нём пуст.
 export const SKINS = [
   { file: 'skins/portfolio/work01.png', name: 'Работа 1' },
   { file: 'skins/portfolio/work02.png', name: 'Работа 2', card: 'cards/work02.jpg' },
