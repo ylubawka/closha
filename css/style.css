@@ -116,6 +116,17 @@ section{max-width:1180px;margin:0 auto;padding:90px 5vw}
 .admin-form input[type="text"],.admin-form input[type="file"],.admin-form input[type="email"],.admin-form input[type="password"]{width:100%;padding:11px;border:1px solid var(--line);background:#071b11;color:var(--cream);font:inherit}
 .admin-form input[type="file"]{font-size:14px}
 .admin-check{display:flex!important;align-items:center;gap:10px!important;font-weight:600!important}
+.admin-preview{display:grid;grid-template-columns:minmax(180px,260px) minmax(0,1fr);gap:22px;align-items:center;padding:18px;border:1px solid var(--line);background:rgba(2,10,6,.45)}
+.admin-preview__model{position:relative;height:280px;background:radial-gradient(ellipse at 50% 85%,#eaf3ec 0%,#c3dccb 55%,#9fc2ae 100%)}
+.admin-preview__model canvas{display:block;width:100%;height:100%}
+.admin-preview__model canvas[hidden]{display:none}
+.admin-preview__model p{position:absolute;inset:auto 10px 12px;text-align:center;color:#284737;font-size:13px;font-weight:800}
+.admin-preview__model p[hidden]{display:none}
+.admin-preview__label,.admin-preview__empty{color:var(--muted);font-size:14px}
+.admin-preview__details h3{margin:8px 0 12px;font-size:21px;overflow-wrap:anywhere}
+.admin-preview__image{max-width:480px;border:1px solid var(--line);line-height:0}
+.admin-preview__image[hidden]{display:none}
+.admin-preview__image img{display:block;width:100%;height:auto}
 .admin-actions{display:flex;gap:10px;flex-wrap:wrap}
 .admin-actions .btn,.admin-panel>.btn{font-size:14px;padding:10px 16px}
 .admin-migration{margin:32px 0 22px;padding-top:22px;border-top:1px solid var(--line)}
@@ -123,6 +134,8 @@ section{max-width:1180px;margin:0 auto;padding:90px 5vw}
 .admin-migration .btn{margin-top:14px}
 .admin-list{list-style:none;margin-top:16px}
 .admin-list li{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.admin-list__work{display:flex;align-items:center;gap:12px;min-width:0}
+.admin-list__thumb{width:56px;height:56px;object-fit:contain;image-rendering:pixelated;background:#c3dccb;flex:none}
 .admin-list__name{font-weight:800;overflow-wrap:anywhere}
 .admin-list .btn{font-size:13px;padding:8px 12px}
 .admin-page button:disabled{opacity:.55;cursor:wait}
@@ -187,6 +200,8 @@ footer a{text-underline-offset:3px}
   .admin-page{padding:32px 20px 56px}
   .admin-panel{padding:18px}
   .admin-list li{align-items:flex-start;flex-direction:column}
+  .admin-preview{grid-template-columns:1fr}
+  .admin-preview__model{height:260px}
   #introCap{left:20px}
   #skip{right:20px}
 }

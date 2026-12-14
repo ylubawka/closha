@@ -1,7 +1,10 @@
 import { SKINS } from './config.js';
+import * as THREE from './lib/three.module.min.js';
+import { buildSkin, isSlim } from './skin-model.js';
 import {
   deletePortfolioEntry,
   checkEditorAccess,
+  getPortfolioImageUrl,
   isSupabaseReady,
   listPortfolioEntries,
   migrateStaticPortfolio,
@@ -31,10 +34,139 @@ const cancelEditButton = document.getElementById('cancelEditButton');
 const migrateButton = document.getElementById('migrateButton');
 const listStatus = document.getElementById('listStatus');
 const entryList = document.getElementById('entryList');
+const skinPreviewCanvas = document.getElementById('skinPreviewCanvas');
+const skinPreviewEmpty = document.getElementById('skinPreviewEmpty');
+const previewName = document.getElementById('previewName');
+const previewCardWrap = document.getElementById('previewCardWrap');
+const previewCard = document.getElementById('previewCard');
+const previewCardEmpty = document.getElementById('previewCardEmpty');
 
 let activeUser = null;
 let editorAuthorized = false;
 let entries = [];
+let skinRenderer = null;
+let skinScene = null;
+let skinCamera = null;
+let previewSkin = null;
+let previewTexture = null;
+let previewGeneration = 0;
+let baseSkinUrl = null;
+let baseCardUrl = null;
+let skinObjectUrl = null;
+let cardObjectUrl = null;
+
+function initSkinPreview() {
+  if (skinRenderer) return;
+  try {
+    const box = skinPreviewCanvas.parentElement;
+    skinRenderer = new THREE.WebGLRenderer({
+      canvas: skinPreviewCanvas,
+      alpha: true,
+      antialias: true
+    });
+    skinRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    skinRenderer.setClearColor(0x000000, 0);
+    skinScene = new THREE.Scene();
+    skinCamera = new THREE.PerspectiveCamera(30, 1, 10, 600);
+    skinCamera.position.set(0, 16, 85);
+    skinCamera.lookAt(0, 16, 0);
+
+    const resize = () => {
+      const width = box.clientWidth, height = box.clientHeight;
+      if (!width || !height) return;
+      skinRenderer.setSize(width, height, false);
+      skinCamera.aspect = width / height;
+      skinCamera.updateProjectionMatrix();
+    };
+    window.addEventListener('resize', resize);
+    resize();
+
+    (function render() {
+      requestAnimationFrame(render);
+      if (previewSkin && !editorPanel.hidden) previewSkin.rotation.y += 0.008;
+      if (!editorPanel.hidden) skinRenderer.render(skinScene, skinCamera);
+    })();
+  } catch (error) {
+    console.error('Не удалось создать 3D-предпросмотр.', error);
+    skinPreviewEmpty.textContent = '3D-предпросмотр недоступен в этом браузере.';
+  }
+}
+
+function clearSkinModel() {
+  if (previewSkin) {
+    skinScene.remove(previewSkin);
+    previewSkin.traverse(object => {
+      if (!object.isMesh) return;
+      object.geometry.dispose();
+      object.material.dispose();
+    });
+    previewSkin = null;
+  }
+  if (previewTexture) {
+    previewTexture.dispose();
+    previewTexture = null;
+  }
+}
+
+async function showSkinPreview(src) {
+  const generation = ++previewGeneration;
+  clearSkinModel();
+  if (!src) {
+    skinPreviewCanvas.hidden = true;
+    skinPreviewEmpty.hidden = false;
+    skinPreviewEmpty.textContent = 'Выбери PNG-скин, чтобы увидеть его здесь.';
+    return;
+  }
+  if (!skinRenderer) initSkinPreview();
+  if (!skinRenderer) return;
+
+  skinPreviewCanvas.hidden = false;
+  skinPreviewEmpty.hidden = false;
+  skinPreviewEmpty.textContent = 'Загружаю 3D-предпросмотр…';
+  try {
+    const texture = await new Promise((resolve, reject) => {
+      new THREE.TextureLoader().load(src, resolve, undefined, reject);
+    });
+    if (generation !== previewGeneration) {
+      texture.dispose();
+      return;
+    }
+    texture.magFilter = THREE.NearestFilter;
+    texture.minFilter = THREE.NearestFilter;
+    texture.generateMipmaps = false;
+    texture.colorSpace = THREE.SRGBColorSpace;
+    previewTexture = texture;
+    previewSkin = buildSkin(texture, isSlim(texture.image));
+    skinScene.add(previewSkin);
+    skinPreviewEmpty.hidden = true;
+  } catch (error) {
+    if (generation !== previewGeneration) return;
+    console.error('Не удалось загрузить 3D-предпросмотр скина.', error);
+    skinPreviewCanvas.hidden = true;
+    skinPreviewEmpty.hidden = false;
+    skinPreviewEmpty.textContent = 'Не удалось показать этот PNG-скин.';
+  }
+}
+
+function updateCardPreview() {
+  const src = previewFile.files[0]
+    ? cardObjectUrl
+    : clearPreview.checked
+      ? null
+      : baseCardUrl;
+  previewCardWrap.hidden = !src;
+  previewCardEmpty.hidden = Boolean(src);
+  if (src) {
+    previewCard.src = src;
+    previewCard.alt = `Превью: ${previewName.textContent}`;
+  } else {
+    previewCard.removeAttribute('src');
+  }
+}
+
+function revokeObjectUrl(url) {
+  if (url) URL.revokeObjectURL(url);
+}
 
 function currentUserIsOwner() {
   return Boolean(
@@ -59,6 +191,15 @@ function resetForm() {
   clearPreviewLabel.hidden = true;
   saveButton.textContent = 'Добавить работу';
   cancelEditButton.hidden = true;
+  revokeObjectUrl(skinObjectUrl);
+  revokeObjectUrl(cardObjectUrl);
+  skinObjectUrl = null;
+  cardObjectUrl = null;
+  baseSkinUrl = null;
+  baseCardUrl = null;
+  previewName.textContent = 'Название работы';
+  void showSkinPreview(null);
+  updateCardPreview();
   listStatus.textContent = '';
   listStatus.classList.remove('is-error');
 }
@@ -67,9 +208,16 @@ function renderEntries() {
   entryList.replaceChildren();
   entries.forEach(entry => {
     const item = document.createElement('li');
+    const work = document.createElement('div');
+    work.className = 'admin-list__work';
+    const thumb = document.createElement('img');
+    thumb.className = 'admin-list__thumb';
+    thumb.src = entry.image_url;
+    thumb.alt = '';
     const name = document.createElement('span');
     name.className = 'admin-list__name';
     name.textContent = entry.name;
+    work.append(thumb, name);
 
     const actions = document.createElement('div');
     actions.className = 'admin-actions';
@@ -95,14 +243,23 @@ function renderEntries() {
     edit.type = 'button';
     edit.textContent = 'Изменить';
     edit.addEventListener('click', () => {
+      revokeObjectUrl(skinObjectUrl);
+      revokeObjectUrl(cardObjectUrl);
+      skinObjectUrl = null;
+      cardObjectUrl = null;
       entryId.value = entry.id;
       entryName.value = entry.name;
       skinFile.value = '';
       previewFile.value = '';
       clearPreview.checked = false;
-      clearPreviewLabel.hidden = !entry.cardPath;
+      clearPreviewLabel.hidden = !entry.card_path;
       saveButton.textContent = 'Сохранить';
       cancelEditButton.hidden = false;
+      baseSkinUrl = entry.image_url;
+      baseCardUrl = entry.card_url;
+      previewName.textContent = entry.name;
+      void showSkinPreview(baseSkinUrl);
+      updateCardPreview();
       listStatus.textContent = 'При редактировании PNG-скин можно не выбирать, если его не нужно заменять.';
       listStatus.classList.remove('is-error');
       entryName.focus();
@@ -117,6 +274,7 @@ function renderEntries() {
       remove.disabled = true;
       try {
         await deletePortfolioEntry(entry.id);
+        if (entryId.value === entry.id) resetForm();
         entries = entries.filter(current => current.id !== entry.id);
         renderEntries();
         listStatus.textContent = 'Работа удалена.';
@@ -128,7 +286,7 @@ function renderEntries() {
     });
 
     actions.append(moveUp, moveDown, edit, remove);
-    item.append(name, actions);
+    item.append(work, actions);
     entryList.append(item);
   });
   if (!entries.length) listStatus.textContent = 'Работ пока нет. Перенеси существующее портфолио или добавь первую работу.';
@@ -159,7 +317,12 @@ async function loadEntries() {
   listStatus.textContent = 'Загружаю работы…';
   listStatus.classList.remove('is-error');
   try {
-    entries = await listPortfolioEntries();
+    const rows = await listPortfolioEntries();
+    entries = await Promise.all(rows.map(async entry => ({
+      ...entry,
+      image_url: await getPortfolioImageUrl(entry.image_path),
+      card_url: entry.card_path ? await getPortfolioImageUrl(entry.card_path) : null
+    })));
     renderEntries();
   } catch (error) {
     showError(listStatus, error, 'Не удалось загрузить список.');
@@ -182,10 +345,10 @@ async function setSignedIn(user) {
   status.classList.remove('is-error');
   try {
     const allowed = await checkEditorAccess(user);
-    if (!activeUser || activeUser.uid !== user.uid) return;
+    if (!activeUser || activeUser.id !== user.id) return;
     editorAuthorized = allowed;
   } catch (error) {
-    if (!activeUser || activeUser.uid !== user.uid) return;
+    if (!activeUser || activeUser.id !== user.id) return;
     showError(status, error, 'Не удалось проверить доступ.');
     return;
   }
@@ -195,6 +358,7 @@ async function setSignedIn(user) {
     return;
   }
   editorPanel.hidden = false;
+  initSkinPreview();
   status.textContent = `Вошли как ${user.email}. Доступ к редактированию проверяется сервером.`;
   status.classList.remove('is-error');
   loadEntries();
@@ -223,6 +387,25 @@ signOutButton.addEventListener('click', async () => {
     signOutButton.disabled = false;
   }
 });
+
+entryName.addEventListener('input', () => {
+  previewName.textContent = entryName.value.trim() || 'Название работы';
+  updateCardPreview();
+});
+
+skinFile.addEventListener('change', () => {
+  revokeObjectUrl(skinObjectUrl);
+  skinObjectUrl = skinFile.files[0] ? URL.createObjectURL(skinFile.files[0]) : null;
+  void showSkinPreview(skinObjectUrl || baseSkinUrl);
+});
+
+previewFile.addEventListener('change', () => {
+  revokeObjectUrl(cardObjectUrl);
+  cardObjectUrl = previewFile.files[0] ? URL.createObjectURL(previewFile.files[0]) : null;
+  updateCardPreview();
+});
+
+clearPreview.addEventListener('change', updateCardPreview);
 
 form.addEventListener('submit', async event => {
   event.preventDefault();

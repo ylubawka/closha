@@ -52,6 +52,20 @@
           <input id="clearPreview" type="checkbox">
           Удалить текущее превью
         </label>
+        <div class="admin-preview" aria-live="polite">
+          <div class="admin-preview__model">
+            <canvas id="skinPreviewCanvas" aria-label="Предпросмотр 3D-скина" hidden></canvas>
+            <p id="skinPreviewEmpty">Выбери PNG-скин, чтобы увидеть его здесь.</p>
+          </div>
+          <div class="admin-preview__details">
+            <p class="admin-preview__label">Так работа будет выглядеть в портфолио</p>
+            <h3 id="previewName">Название работы</h3>
+            <div id="previewCardWrap" class="admin-preview__image" hidden>
+              <img id="previewCard" alt="Превью работы">
+            </div>
+            <p id="previewCardEmpty" class="admin-preview__empty">Дополнительное превью не выбрано.</p>
+          </div>
+        </div>
         <div class="admin-actions">
           <button id="saveButton" class="btn" type="submit">Добавить работу</button>
           <button id="cancelEditButton" class="btn btn--line" type="button" hidden>Отмена</button>

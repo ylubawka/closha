@@ -114,6 +114,11 @@ export async function listPortfolioEntries() {
   return listPortfolioEntriesWithClient(client);
 }
 
+export async function getPortfolioImageUrl(path) {
+  const client = await getClient();
+  return client.storage.from('portfolio').getPublicUrl(path).data.publicUrl;
+}
+
 async function uploadImage(client, path, file, allowedTypes, maxBytes) {
   if (!allowedTypes.includes(file.type) || file.size > maxBytes) {
     throw new Error('Файл не подходит по формату или размеру.');
