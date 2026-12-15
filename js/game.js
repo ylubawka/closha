@@ -1,5 +1,5 @@
 // Пасхалка: три быстрых нажатия на лягушку открывают мини-игру «прыгай вверх по кувшинкам» (как Doodle Jump).
-// Управление: стрелки или A/D на клавиатуре, на телефоне — держи левую или правую половину экрана.
+// Управление: стрелки или A/D на клавиатуре, на телефоне — веди пальцем по оси X.
 
 const W = 360, H = 560, STEP = 1 / 60;
 const GRAV = .42, JUMP = -11.5;
@@ -33,7 +33,7 @@ export function openGame() {
   const again = document.createElement('button'); again.type = 'button'; again.className = 'btn'; again.textContent = 'Ещё раз';
   const out = document.createElement('button'); out.type = 'button'; out.className = 'btn btn--line'; out.textContent = 'Выйти';
   over.append(overT, overS, again, out);
-  const hint = document.createElement('p'); hint.className = 'game__hint'; hint.textContent = 'Стрелки или A / D · на телефоне держи левую или правую половину';
+  const hint = document.createElement('p'); hint.className = 'game__hint'; hint.textContent = 'A / D · на телефоне веди пальцем по экрану';
   box.append(canvas, close, over); root.append(box, hint);
   document.body.append(root);
   const prevOverflow = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden';
@@ -45,7 +45,7 @@ export function openGame() {
   /* --- состояние --- */
   let frog, plats, topY, score, climbed, dead, raf = 0, last = 0, acc = 0, paused = false, bestNow = best.get(), lastCrumble = false;
   const stars = Array.from({ length: 28 }, () => ({ x: rand(0, W), y: rand(0, H), s: Math.random() < .3 ? 3 : 2, k: rand(.15, .5) }));
-  const keys = { l: false, r: false }; let ptr = 0;
+  const keys = { l: false, r: false }; let ptrX = null;
 
   const diff = () => Math.min(1, score / 300);
   function addPlat() {
@@ -66,9 +66,17 @@ export function openGame() {
   }
 
   function update() {
-    const dir = (keys.r ? 1 : 0) - (keys.l ? 1 : 0) || ptr, target = dir * 4.6;
-    frog.vx += (target - frog.vx) * .22; if (dir) frog.face = dir;
-    frog.x += frog.vx; if (frog.x < -12) frog.x = W + 12; else if (frog.x > W + 12) frog.x = -12;
+    if (ptrX !== null) {
+      const targetX = Math.max(12, Math.min(W - 12, ptrX));
+      if (targetX > frog.x + .5) frog.face = 1;
+      else if (targetX < frog.x - .5) frog.face = -1;
+      frog.x = targetX;
+      frog.vx = 0;
+    } else {
+      const dir = (keys.r ? 1 : 0) - (keys.l ? 1 : 0), target = dir * 4.6;
+      frog.vx += (target - frog.vx) * .22; if (dir) frog.face = dir;
+      frog.x += frog.vx; if (frog.x < -12) frog.x = W + 12; else if (frog.x > W + 12) frog.x = -12;
+    }
     const prev = frog.y; frog.vy += GRAV; frog.y += frog.vy;
     for (const p of plats) {
       if (p.t === 1) { p.x += p.vx; if (p.x < 0 || p.x + p.w > W) p.vx *= -1; }
@@ -133,14 +141,23 @@ export function openGame() {
   /* --- ввод и закрытие --- */
   const kd = e => {
     if (e.key === 'Escape') return shut();
-    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { keys.l = true; e.preventDefault(); }
-    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { keys.r = true; e.preventDefault(); }
+    if (e.key === 'a' || e.key === 'A') { keys.l = true; e.preventDefault(); }
+    if (e.key === 'd' || e.key === 'D') { keys.r = true; e.preventDefault(); }
   };
-  const ku = e => { if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.l = false; if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.r = false; };
-  const side = e => { const r = canvas.getBoundingClientRect(); ptr = (e.clientX - r.left) < r.width / 2 ? -1 : 1; };
-  canvas.addEventListener('pointerdown', e => { side(e); canvas.setPointerCapture(e.pointerId); });
-  canvas.addEventListener('pointermove', e => { if (ptr) side(e); });
-  ['pointerup', 'pointercancel'].forEach(t => canvas.addEventListener(t, () => { ptr = 0; }));
+  const ku = e => { if (e.key === 'a' || e.key === 'A') keys.l = false; if (e.key === 'd' || e.key === 'D') keys.r = false; };
+  const moveToPointer = e => {
+    const r = canvas.getBoundingClientRect();
+    if (!r.width) return;
+    ptrX = (e.clientX - r.left) / r.width * W;
+  };
+  canvas.addEventListener('pointerdown', e => {
+    moveToPointer(e);
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (ptrX !== null) moveToPointer(e);
+  });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => canvas.addEventListener(t, () => { ptrX = null; }));
   canvas.style.touchAction = 'none';
   const vis = () => { paused = document.hidden; };
   function shut() {
