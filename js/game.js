@@ -33,7 +33,7 @@ export function openGame() {
   const again = document.createElement('button'); again.type = 'button'; again.className = 'btn'; again.textContent = 'Ещё раз';
   const out = document.createElement('button'); out.type = 'button'; out.className = 'btn btn--line'; out.textContent = 'Выйти';
   over.append(overT, overS, again, out);
-  const hint = document.createElement('p'); hint.className = 'game__hint'; hint.textContent = 'A / D · на телефоне веди пальцем по экрану';
+  const hint = document.createElement('p'); hint.className = 'game__hint'; hint.textContent = 'A / D или ← / → · на телефоне веди пальцем по экрану';
   box.append(canvas, close, over); root.append(box, hint);
   document.body.append(root);
   const prevOverflow = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden';
@@ -141,10 +141,13 @@ export function openGame() {
   /* --- ввод и закрытие --- */
   const kd = e => {
     if (e.key === 'Escape') return shut();
-    if (e.key === 'a' || e.key === 'A') { keys.l = true; e.preventDefault(); }
-    if (e.key === 'd' || e.key === 'D') { keys.r = true; e.preventDefault(); }
+    if (e.code === 'KeyA' || e.key === 'a' || e.key === 'A' || e.key === 'ф' || e.key === 'Ф' || e.key === 'ArrowLeft') { keys.l = true; e.preventDefault(); }
+    if (e.code === 'KeyD' || e.key === 'd' || e.key === 'D' || e.key === 'в' || e.key === 'В' || e.key === 'ArrowRight') { keys.r = true; e.preventDefault(); }
   };
-  const ku = e => { if (e.key === 'a' || e.key === 'A') keys.l = false; if (e.key === 'd' || e.key === 'D') keys.r = false; };
+  const ku = e => {
+    if (e.code === 'KeyA' || e.key === 'a' || e.key === 'A' || e.key === 'ф' || e.key === 'Ф' || e.key === 'ArrowLeft') keys.l = false;
+    if (e.code === 'KeyD' || e.key === 'd' || e.key === 'D' || e.key === 'в' || e.key === 'В' || e.key === 'ArrowRight') keys.r = false;
+  };
   const moveToPointer = e => {
     const r = canvas.getBoundingClientRect();
     if (!r.width) return;
