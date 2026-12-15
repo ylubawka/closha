@@ -152,7 +152,11 @@ footer a{text-underline-offset:3px}
   .frog__bubble{left:auto;right:56px}
   section{padding:60px 20px}
   .slider{gap:8px;width:100%}
-  .slider .card{min-width:0;flex:1 1 auto}
+  .slider .card{width:100%;min-width:0;flex:1 1 auto;display:flex;flex-direction:column}
+  .card__img{order:0}
+  .card__name{order:1}
+  .dots{order:2}
+  .card__img{height:300px}
   .pic{display:none!important}
   .arrow{width:38px;height:38px}
   .grid,.steps{grid-template-columns:1fr}
