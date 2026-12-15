@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Q3MOUhwLrxTtQVBU+6J/Wj6gKM9s4FGYvX0Az2BKGw4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co; font-src 'self'; connect-src 'self' https://*.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Админка — Клоша</title>
+<meta name="theme-color" content="#04140c">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <div><h1>Админка</h1><small>тут меняются тексты, цены, слоты и портфолио</small></div>
+    <div class="who" id="who" hidden><span id="whoTxt"></span><button class="b b--sm" id="logout" type="button">Выйти</button></div>
+  </div>
+
+  <div class="login" id="login">
+    <h2>Вход</h2>
+    <p>Войди почтой и паролем, которые тебе выдали.</p>
+    <label class="f"><span>Почта</span><input class="in" id="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" inputmode="email"></label>
+    <label class="f"><span>Пароль</span><input class="in" id="pass" type="password" autocomplete="current-password"></label>
+    <label class="f" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="remember" style="width:20px;height:20px"><span style="margin:0;font-weight:600">Запомнить на этом устройстве</span></label>
+    <button class="b b--go" id="loginBtn" type="button">Войти</button>
+    <p class="err" id="loginErr" role="alert" hidden></p>
+  </div>
+
+  <main id="app" hidden>
+    <div class="tabs" role="tablist" id="tabs">
+      <button class="tab" role="tab" data-tab="price" aria-selected="true">Цены</button>
+      <button class="tab" role="tab" data-tab="port" aria-selected="false">Портфолио</button>
+      <button class="tab" role="tab" data-tab="text" aria-selected="false">Тексты</button>
+      <button class="tab" role="tab" data-tab="view" aria-selected="false">Сайт</button>
+    </div>
+    <div id="pane"></div>
+  </main>
+</div>
+
+<div class="dock" id="dock" hidden>
+  <div class="dock__in">
+    <div class="dock__st" id="dockSt"></div>
+    <div class="dock__btns">
+      <button class="b" id="undoAll" type="button" disabled>Отменить</button>
+      <button class="b b--go" id="saveBtn" type="button" disabled>Сохранить</button>
+    </div>
+  </div>
+</div>
+<div id="layer"></div>
+<div id="toastBox" aria-live="polite"></div>
+
+<script type="importmap">{"imports":{"three":"./js/lib/three.module.min.js"}}</script>
+<script type="module" src="js/admin.js"></script>
+</body>
+</html>

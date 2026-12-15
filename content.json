@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "telegram": "closhany",
+  "channel": "https://t.me/portfolio_closha",
+  "slots": {
+    "total": 8,
+    "taken": 3
+  },
+  "heroSkin": "skins/closha.png",
+  "t": {
+    "title": "Клоша — скины для Minecraft",
+    "nav.works": "работы",
+    "nav.prices": "цены",
+    "hero.note": "скин мейкер",
+    "hero.title": "Клоша",
+    "hero.sub": "Рисую скины для Minecraft вручную: в своём стиле и под ваши идеи.",
+    "hero.btn1": "Купить скин",
+    "hero.btn2": "Смотреть работы",
+    "frog.text": "Ква!",
+    "slots.line": "Заняты {taken}/{total} · свободно {free}",
+    "slots.full": "Заняты {taken}/{total} · мест нет",
+    "slots.noteTail": " — по мере заказов буду менять",
+    "portfolio.title": "Портфолио",
+    "portfolio.note": "тяни скин мышкой или пальцем — он крутится",
+    "portfolio.more": "Больше работ в канале",
+    "prices.title": "Цены",
+    "facts.term.label": "Срок",
+    "facts.term.value": "около недели, зависит от моей учёбы",
+    "facts.edits.label": "Правки",
+    "facts.edits.value": "бесплатно :3",
+    "facts.order.label": "Заказ",
+    "facts.order.value": "писать в Telegram",
+    "buy.hint": "Выбери вариант выше — я подставлю его в сообщение",
+    "buy.selected": "Выбрано: {name} — {cost} ₽",
+    "buy.btn": "Купить",
+    "msg.default": "Привет! Хочу заказать скин",
+    "msg.item": "Привет! Хочу купить: {name} ({cost} ₽)",
+    "footer.text": "скины для Minecraft",
+    "footer.portfolio": "портфолио",
+    "intro.caption": "Клоша рисует сайт…"
+  },
+  "prices": [
+    {
+      "name": "Лаки скин",
+      "desc": "Рандом скин от меня, можно говорить тематики.",
+      "cost": 150,
+      "skin": "skins/shop/lucky.png"
+    },
+    {
+      "name": "Скин",
+      "desc": "Обычный скин в моём стиле.",
+      "cost": 300,
+      "skin": "skins/shop/skin.png"
+    },
+    {
+      "name": "Костюм",
+      "desc": "Костюм к вашему скину.",
+      "cost": 200,
+      "skin": "skins/shop/suit.png"
+    },
+    {
+      "name": "Решейд",
+      "desc": "Перерисовка скина под мой стиль, по желанию добавление деталей.",
+      "cost": 200,
+      "skin": "skins/shop/reshade.png"
+    }
+  ],
+  "portfolio": [
+    {
+      "file": "skins/portfolio/work01.png",
+      "name": "Работа 1"
+    },
+    {
+      "file": "skins/portfolio/work02.png",
+      "name": "Работа 2",
+      "card": "cards/work02.jpg"
+    },
+    {
+      "file": "skins/portfolio/work04.png",
+      "name": "Работа 4",
+      "card": "cards/work04.jpg"
+    },
+    {
+      "file": "skins/portfolio/work05.png",
+      "name": "Работа 5",
+      "card": "cards/work05.jpg"
+    },
+    {
+      "file": "skins/portfolio/work06.png",
+      "name": "Работа 6"
+    },
+    {
+      "file": "skins/portfolio/work07.png",
+      "name": "Работа 7",
+      "card": "cards/work07.jpg"
+    },
+    {
+      "file": "skins/portfolio/work08.png",
+      "name": "Работа 8",
+      "card": "cards/work08.jpg"
+    },
+    {
+      "file": "skins/portfolio/work09.png",
+      "name": "Работа 9"
+    },
+    {
+      "file": "skins/portfolio/work10.png",
+      "name": "Работа 10",
+      "card": "cards/work10.jpg"
+    },
+    {
+      "file": "skins/portfolio/work11.png",
+      "name": "Работа 11"
+    },
+    {
+      "file": "skins/portfolio/work12.png",
+      "name": "Работа 12"
+    },
+    {
+      "file": "skins/portfolio/work13.png",
+      "name": "Работа 13",
+      "card": "cards/work13.jpg"
+    },
+    {
+      "file": "skins/portfolio/work14.png",
+      "name": "Работа 14",
+      "card": "cards/work14.jpg"
+    },
+    {
+      "file": "skins/portfolio/work15.png",
+      "name": "Работа 15",
+      "card": "cards/work15.jpg"
+    },
+    {
+      "file": "skins/portfolio/work16.png",
+      "name": "Работа 16",
+      "card": "cards/work16.jpg"
+    }
+  ]
+}
